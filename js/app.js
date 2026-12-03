@@ -585,18 +585,25 @@
         ]),
       ]);
       var summaryText = el("p", { class: "article-summary", text: a.summary });
-      var full = opts.fullText ? el("div", { class: "article-full" }) : null;
+      var full = opts.fullText || opts.body ? el("div", { class: "article-full" }) : null;
       var body = el(
         "div",
         { class: "item-body" },
         (opts.before ? opts.before(a) : []).concat([
           summaryText,
           full,
-          el("p", {}, [externalLink(a.url, "国税庁の原文を開く ↗", "article-link")]),
+          el("p", {}, [externalLink(a.url, opts.linkLabel || "国税庁の原文を開く ↗", "article-link")]),
         ]).concat(opts.extra ? opts.extra(a) : [])
       );
       var details = el("details", {}, [summary, body]);
-      if (full) {
+      if (full && opts.body) {
+        // 開いたときに本文を組み立てる（全件を最初から作ると重いため）
+        details.addEventListener("toggle", function () {
+          if (!details.open || full.childNodes.length) return;
+          summaryText.hidden = true;
+          full.appendChild(opts.body(a));
+        });
+      } else if (full) {
         // 開いたときに全文を読み込んで、要旨と差し替える
         details.addEventListener("toggle", function () {
           if (!details.open || full.childNodes.length) return;
@@ -649,8 +656,122 @@
     }
 
     $(prefix + "-fetched").textContent = data.FETCHED_AT;
+    if (opts.initialType) {
+      st.type = opts.initialType;
+      Array.prototype.forEach.call(chips.children, function (b) {
+        var active = b.getAttribute("data-type") === st.type;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+    }
     fillCategories();
     renderList(true);
+  }
+
+  /* ---------- 法令（消費税法・施行令・施行規則） ---------- */
+
+  // パネル名 → 法令のデータ（js/law-*.js は法令タブを開いたときに読み込む。合わせて約2MBあるため）
+  var LAW_PANELS = { law: "hou", lawrei: "rei", lawkisoku: "kisoku" };
+  var LAW_TYPES = { main: { label: "本則" }, appdx: { label: "別表" }, suppl: { label: "附則" } };
+  var lawState = {};
+
+  // 条文のブロック（scripts/build-laws.js の body）を表示用の要素にする。テキストは textContent で入れる
+  function renderLawBody(blocks) {
+    var box = el("div", { class: "article-body law-body" });
+    blocks.forEach(function (b) {
+      if (b[0] === "h") {
+        box.appendChild(el("p", { class: "law-cap", text: b[1] }));
+      } else if (b[0] === "p") {
+        box.appendChild(el("p", { class: "law-p law-indent-" + Math.min(b[2] || 0, 4), text: b[1] }));
+      } else if (b[0] === "t") {
+        var table = el("table", { class: "article-table" });
+        b[1].forEach(function (row) {
+          var tr = el("tr");
+          row.forEach(function (cell) {
+            tr.appendChild(el("td", { text: cell }));
+          });
+          table.appendChild(tr);
+        });
+        box.appendChild(el("div", { class: "article-table-wrap" }, [table]));
+      }
+    });
+    return box;
+  }
+
+  function lawBodyText(blocks) {
+    return blocks
+      .map(function (b) {
+        if (b[0] === "t") {
+          return b[1]
+            .map(function (row) {
+              return row.join(" ");
+            })
+            .join(" ");
+        }
+        return b[1];
+      })
+      .join(" ");
+  }
+
+  function setupLawPanel(panel, law) {
+    $(panel + "-source").href = law.url;
+    $(panel + "-asof").textContent = law.asOf;
+    setupDocTab(
+      panel,
+      {
+        FETCHED_AT: law.fetchedAt,
+        TYPES: Object.keys(LAW_TYPES).reduce(function (types, code) {
+          // 別表のない法令には「別表」のボタンを出さない
+          if (law.articles.some(function (a) { return a.type === code; })) types[code] = LAW_TYPES[code];
+          return types;
+        }, {}),
+        ARTICLES: law.articles.map(function (a) {
+          return {
+            type: a.type,
+            no: a.no,
+            label: a.label,
+            title: a.title,
+            category: a.category,
+            summary: a.summary,
+            body: a.body,
+            url: law.url,
+            fullNorm: TaxSearch.normalize(lawBodyText(a.body)), // 本文も検索できるようにする
+          };
+        }),
+      },
+      {
+        initialType: "main",
+        linkLabel: "e-Gov法令検索で原文を開く ↗",
+        noLabel: function (a) {
+          return a.label + "　" + a.category;
+        },
+        body: function (a) {
+          return renderLawBody(a.body);
+        },
+      }
+    );
+  }
+
+  function openLaw(panel) {
+    var key = LAW_PANELS[panel];
+    if (!key || lawState[panel]) return;
+    lawState[panel] = "loading";
+    var script = document.createElement("script");
+    script.src = "js/law-" + key + ".js";
+    script.onload = function () {
+      var law = typeof TAX_LAWS !== "undefined" && TAX_LAWS[key];
+      if (!law) return script.onerror();
+      lawState[panel] = "loaded";
+      $(panel + "-results").textContent = "";
+      setupLawPanel(panel, law);
+    };
+    script.onerror = function () {
+      lawState[panel] = "";
+      var list = $(panel + "-results");
+      list.textContent = "";
+      list.appendChild(el("li", { class: "empty" }, [el("p", { text: "条文を読み込めませんでした。時間をおいて開き直すか、e-Gov法令検索の原文をご覧ください。" })]));
+    };
+    document.head.appendChild(script);
   }
 
   /* ---------- 簡易課税の事業区分 ---------- */
@@ -829,7 +950,7 @@
   /* ---------- タブ ---------- */
 
   // 辞書タブの下に置いたメニュー（パネル名 → 上段のタブ）
-  var TAB_GROUP = { ratecut: "dict", flow: "dict", guide: "dict", kani: "dict" };
+  var TAB_GROUP = { ratecut: "dict", flow: "dict", guide: "dict", kani: "dict", lawrei: "law", lawkisoku: "law" };
 
   function showTab(name) {
     var group = TAB_GROUP[name] || name;
@@ -844,6 +965,8 @@
       t.setAttribute("aria-selected", String(active));
     });
     $("dict-subtabs").hidden = group !== "dict";
+    $("law-subtabs").hidden = group !== "law";
+    if (group === "law") openLaw(name);
     document.querySelectorAll(".panel").forEach(function (p) {
       p.hidden = p.id !== "tab-" + name;
     });

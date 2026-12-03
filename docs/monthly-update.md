@@ -10,6 +10,7 @@
 | 対象 | 取得・生成 | アプリの場所 |
 | --- | --- | --- |
 | タックスアンサー・質疑応答事例（一覧・全文） | `scripts/fetch-nta.js` → `scripts/build-nta.js` | 国税庁の記事タブ（`js/nta.js`・`js/nta-body.js`） |
+| 消費税法・施行令・施行規則 | `scripts/fetch-laws.js` → `scripts/build-laws.js` | 法令タブ（`js/law-hou.js`・`js/law-rei.js`・`js/law-kisoku.js`） |
 | 消費税法基本通達・取扱通達 | `scripts/fetch-tsutatsu.js` → `scripts/build-tsutatsu.js` | 通達タブ（`js/tsutatsu.js`） |
 | インボイス制度の概要・Q&A | `scripts/fetch-invoice.js` → `scripts/build-invoice.js`（pdftotext が必要） | インボイスタブ（`js/invoice.js`） |
 | 簡易課税の事業区分 | `scripts/fetch-kani.js` → `scripts/build-kani.js` | 簡易課税タブ（`js/kani.js`） |
@@ -27,6 +28,7 @@
    node scripts/fetch-tsutatsu.js $D/tsutatsu && node scripts/build-tsutatsu.js $D/tsutatsu
    node scripts/fetch-invoice.js $D/invoice && node scripts/build-invoice.js $D/invoice
    node scripts/fetch-kani.js $D/kani && node scripts/build-kani.js $D/kani
+   node scripts/fetch-laws.js $D/laws && node scripts/build-laws.js $D/laws
    ```
    - 取得に失敗した（終了コードが 0 以外、または「失敗 n 件」が出た）データは反映しない。`git checkout -- js/` で戻し、失敗した URL を報告する。
    - 国税庁の目次でコメントアウトされた記事（非公開）は取得・掲載しない。
@@ -36,6 +38,7 @@
    node scripts/report-changes.js        # 「内容の変更：あり／なし」
    node scripts/check-ratecut.js         # 「特設サイトの更新：あり／なし」
    ```
+   - 法令は `git diff --stat js/law-*.js` で変更の有無を見る（取得日だけの変更は反映しない。先頭コメントの施行日や条文が変わった場合だけ反映する）。
    - データの件数が大きく減った（目安：1割以上）場合は、国税庁のページの構成が変わって取り出しに失敗した可能性が高い。反映せずに報告する。
 4. 特設サイトに更新があった場合は、新しい資料（PDF）を読み、税率引下げタブ（`index.html` の `#tab-ratecut`）の該当箇所を書き直す。
    - 冒頭の「特設サイトの最終更新」「確認日」も更新する。

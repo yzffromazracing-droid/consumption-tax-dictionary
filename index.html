@@ -16,6 +16,7 @@
     </div>
     <nav class="tabs" role="tablist" aria-label="メニュー">
       <button class="tab is-active" role="tab" data-tab="dict" aria-selected="true">辞書</button>
+      <button class="tab" role="tab" data-tab="law" aria-selected="false">法令</button>
       <button class="tab" role="tab" data-tab="tsu" aria-selected="false">通達</button>
       <button class="tab" role="tab" data-tab="nta" aria-selected="false">国税庁の記事</button>
       <button class="tab" role="tab" data-tab="cfa" aria-selected="false">こども家庭庁</button>
@@ -28,6 +29,12 @@
       <button class="subtab" role="tab" data-tab="flow" aria-selected="false">判定フロー</button>
       <button class="subtab" role="tab" data-tab="guide" aria-selected="false">区分の解説</button>
       <button class="subtab" role="tab" data-tab="kani" aria-selected="false">簡易課税</button>
+    </nav>
+    <!-- 法令タブの下のメニュー（法令を選んでいるときだけ表示） -->
+    <nav id="law-subtabs" class="subtabs" role="tablist" aria-label="法令のメニュー" hidden>
+      <button class="subtab" role="tab" data-tab="law" aria-selected="false">消費税法</button>
+      <button class="subtab" role="tab" data-tab="lawrei" aria-selected="false">施行令</button>
+      <button class="subtab" role="tab" data-tab="lawkisoku" aria-selected="false">施行規則</button>
     </nav>
   </header>
 
@@ -271,6 +278,57 @@
       <p id="kani-count" class="count"></p>
       <div id="kani-results"></div>
       <p class="source">出典：国税庁ホームページ（<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6509.htm" target="_blank" rel="noopener">タックスアンサー No.6509</a>・<a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6517.htm" target="_blank" rel="noopener">No.6517</a>、質疑応答事例「簡易課税制度」）　取得日：<span id="kani-fetched"></span><br>日本標準産業分類からみた事業区分は目安で、留意事項に例示のない取引は個別に判定する必要があります。内容は必ずリンク先の原文でご確認ください。</p>
+    </section>
+
+    <!-- 法令：消費税法 -->
+    <section id="tab-law" class="panel" role="tabpanel" hidden>
+      <h2 class="section-title">消費税法</h2>
+      <div class="search-box">
+        <input id="law-q" type="search" placeholder="例：30、第9条、事業者免税点、課税仕入れ" autocomplete="off" aria-label="消費税法を検索">
+      </div>
+      <div class="filters">
+        <div id="law-type-filters" class="chips" aria-label="本則・別表・附則で絞り込み"></div>
+        <select id="law-category-filter" class="select" aria-label="章・附則で絞り込み">
+          <option value="">すべての分類</option>
+        </select>
+      </div>
+      <p id="law-count" class="count"></p>
+      <ul id="law-results" class="results"><li class="empty"><p>条文を読み込んでいます…</p></li></ul>
+      <p class="source">出典：<a id="law-source" href="https://laws.e-gov.go.jp/" target="_blank" rel="noopener">e-Gov法令検索「消費税法」</a>（<span id="law-asof"></span>施行時点の現行法令）　取得日：<span id="law-fetched"></span><br>条ごとに章・見出しで整理し、項・号を字下げして表示しています。附則は制定時の附則と改正法の附則（改正法ごとに分類）を収録しています。正確な内容は必ずリンク先の原文でご確認ください。</p>
+    </section>
+
+    <!-- 法令：消費税法施行令 -->
+    <section id="tab-lawrei" class="panel" role="tabpanel" hidden>
+      <h2 class="section-title">消費税法施行令</h2>
+      <div class="search-box">
+        <input id="lawrei-q" type="search" placeholder="例：48、第46条、課税売上割合、簡易課税" autocomplete="off" aria-label="消費税法施行令を検索">
+      </div>
+      <div class="filters">
+        <div id="lawrei-type-filters" class="chips" aria-label="本則・別表・附則で絞り込み"></div>
+        <select id="lawrei-category-filter" class="select" aria-label="章・附則で絞り込み">
+          <option value="">すべての分類</option>
+        </select>
+      </div>
+      <p id="lawrei-count" class="count"></p>
+      <ul id="lawrei-results" class="results"><li class="empty"><p>条文を読み込んでいます…</p></li></ul>
+      <p class="source">出典：<a id="lawrei-source" href="https://laws.e-gov.go.jp/" target="_blank" rel="noopener">e-Gov法令検索「消費税法施行令」</a>（<span id="lawrei-asof"></span>施行時点の現行法令）　取得日：<span id="lawrei-fetched"></span><br>条ごとに章・見出しで整理し、項・号を字下げして表示しています。附則は制定時の附則と改正法の附則（改正法ごとに分類）を収録しています。正確な内容は必ずリンク先の原文でご確認ください。</p>
+    </section>
+
+    <!-- 法令：消費税法施行規則 -->
+    <section id="tab-lawkisoku" class="panel" role="tabpanel" hidden>
+      <h2 class="section-title">消費税法施行規則</h2>
+      <div class="search-box">
+        <input id="lawkisoku-q" type="search" placeholder="例：15、第15条の5、帳簿、適格請求書" autocomplete="off" aria-label="消費税法施行規則を検索">
+      </div>
+      <div class="filters">
+        <div id="lawkisoku-type-filters" class="chips" aria-label="本則・別表・附則で絞り込み"></div>
+        <select id="lawkisoku-category-filter" class="select" aria-label="章・附則で絞り込み">
+          <option value="">すべての分類</option>
+        </select>
+      </div>
+      <p id="lawkisoku-count" class="count"></p>
+      <ul id="lawkisoku-results" class="results"><li class="empty"><p>条文を読み込んでいます…</p></li></ul>
+      <p class="source">出典：<a id="lawkisoku-source" href="https://laws.e-gov.go.jp/" target="_blank" rel="noopener">e-Gov法令検索「消費税法施行規則」</a>（<span id="lawkisoku-asof"></span>施行時点の現行法令）　取得日：<span id="lawkisoku-fetched"></span><br>条ごとに章・見出しで整理し、項・号を字下げして表示しています。附則は制定時の附則と改正法の附則（改正法ごとに分類）を収録しています。正確な内容は必ずリンク先の原文でご確認ください。</p>
     </section>
 
     <!-- 通達 -->
