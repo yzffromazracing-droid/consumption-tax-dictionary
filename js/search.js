@@ -192,7 +192,9 @@
   // 1語に対する記事のスコア（0 = 一致なし）。番号は「No.6201」「6201」どちらでも可
   function scoreArticle(article, term) {
     var no = normalize(article.no);
+    // 「No.」「問」や条文の「第30条の2」（→ 30の2）の書き方でも番号で探せるようにする
     var bare = term.replace(/^(no|問)/, "");
+    if (/^第?\d+条/.test(bare)) bare = bare.replace(/^第/, "").replace("条", "");
     if (bare && (no === bare || no === term)) return 100;
     var title = normalize(article.title);
     if (title === term) return 90;

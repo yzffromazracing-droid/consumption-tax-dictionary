@@ -1,0 +1,5 @@
+[
+  { "key": "hou", "title": "消費税法", "short": "法", "lawId": "363AC0000000108" },
+  { "key": "rei", "title": "消費税法施行令", "short": "令", "lawId": "363CO0000000360" },
+  { "key": "kisoku", "title": "消費税法施行規則", "short": "規則", "lawId": "363M50000040053" }
+]

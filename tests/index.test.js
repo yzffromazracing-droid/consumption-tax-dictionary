@@ -11,8 +11,8 @@ const navTabs = (cls) =>
 test("すべてのタブに対応するパネルがある", () => {
   const top = navTabs("tab");
   const sub = navTabs("subtab");
-  assert.deepEqual(top, ["dict", "tsu", "nta", "cfa", "inv"]);
-  assert.deepEqual(sub, ["dict", "ratecut", "flow", "guide", "kani"]);
+  assert.deepEqual(top, ["dict", "law", "tsu", "nta", "cfa", "inv"]);
+  assert.deepEqual(sub, ["dict", "ratecut", "flow", "guide", "kani", "law", "lawrei", "lawkisoku"]);
   for (const t of top.concat(sub)) assert.ok(html.includes(`id="tab-${t}"`), `パネル tab-${t} がない`);
   const panels = [...html.matchAll(/id="tab-([^"]+)"[^>]*role="tabpanel"/g)].map((m) => m[1]);
   for (const p of panels) assert.ok(top.includes(p) || sub.includes(p), `パネル tab-${p} を開くタブがない`);
@@ -27,7 +27,7 @@ test("税率引下げは辞書の下のメニューにあり、目次のリン�
 
 test("画面のスクリプトに構文エラーがない", () => {
   const vm = require("node:vm");
-  for (const f of ["js/app.js", "js/search.js", "js/data.js"]) {
+  for (const f of ["js/app.js", "js/search.js", "js/data.js", "js/lawref.js", "js/law-index.js"]) {
     const src = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
     assert.doesNotThrow(() => new vm.Script(src, { filename: f }), `${f} に構文エラー`);
   }

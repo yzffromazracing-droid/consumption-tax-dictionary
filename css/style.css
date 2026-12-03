@@ -417,3 +417,15 @@ h5.article-h { font-size: 0.92rem; }
 .rc-schedule td:first-child { width: 34%; }
 @media (min-width: 640px) { .rc-schedule td:first-child { width: auto; white-space: nowrap; } }
 .rc-qa li { font-size: 0.9rem; }
+
+/* 法令の条文（項は字下げなし、号・号の細分を1段ずつ字下げ） */
+.law-body .law-cap { margin: 10px 0 2px; font-weight: 600; color: var(--muted); }
+.law-body .law-p { margin: 0 0 6px; line-height: 1.75; }
+.law-body .law-indent-1 { padding-left: 1.2em; }
+.law-body .law-indent-2 { padding-left: 2.4em; }
+.law-body .law-indent-3 { padding-left: 3.6em; }
+.law-body .law-indent-4 { padding-left: 4.8em; }
+
+/* 文章の中の条文番号（法令タブの条文へのリンク） */
+.law-ref { color: var(--accent); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+.law-ref:hover { text-decoration-style: solid; }
