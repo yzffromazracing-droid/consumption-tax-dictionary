@@ -10,7 +10,7 @@
 | 対象 | 取得・生成 | アプリの場所 |
 | --- | --- | --- |
 | タックスアンサー・質疑応答事例（一覧・全文） | `scripts/fetch-nta.js` → `scripts/build-nta.js` | 国税庁の記事タブ（`js/nta.js`・`js/nta-body.js`） |
-| 消費税法・施行令・施行規則 | `scripts/fetch-laws.js` → `scripts/build-laws.js` | 法令タブ（`js/law-hou.js`・`js/law-rei.js`・`js/law-kisoku.js`） |
+| 消費税法・施行令・施行規則 | `scripts/fetch-laws.js` → `scripts/build-laws.js` | 法令タブ（`js/law-hou.js`・`js/law-rei.js`・`js/law-kisoku.js`）、条文番号のリンク（`js/law-index.js`） |
 | 消費税法基本通達・取扱通達 | `scripts/fetch-tsutatsu.js` → `scripts/build-tsutatsu.js` | 通達タブ（`js/tsutatsu.js`） |
 | インボイス制度の概要・Q&A | `scripts/fetch-invoice.js` → `scripts/build-invoice.js`（pdftotext が必要） | インボイスタブ（`js/invoice.js`） |
 | 簡易課税の事業区分 | `scripts/fetch-kani.js` → `scripts/build-kani.js` | 簡易課税タブ（`js/kani.js`） |

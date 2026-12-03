@@ -27,7 +27,7 @@ test("税率引下げは辞書の下のメニューにあり、目次のリン�
 
 test("画面のスクリプトに構文エラーがない", () => {
   const vm = require("node:vm");
-  for (const f of ["js/app.js", "js/search.js", "js/data.js"]) {
+  for (const f of ["js/app.js", "js/search.js", "js/data.js", "js/lawref.js", "js/law-index.js"]) {
     const src = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
     assert.doesNotThrow(() => new vm.Script(src, { filename: f }), `${f} に構文エラー`);
   }

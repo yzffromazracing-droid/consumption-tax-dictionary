@@ -6,12 +6,14 @@
  *
  * 条ごとに、見出し・章・本文（項・号を字下げした段落と表）に整理する。
  * 本則・別表・附則（制定時の附則と、改正法の附則）を収録する。
+ * あわせて、条文番号のリンク用の索引 js/law-index.js を作る。
  */
 "use strict";
 
 var fs = require("fs");
 var path = require("path");
 var LAWS = require("./laws.json");
+var LawRef = require("../js/lawref.js");
 
 var SUMMARY_LEN = 120;
 
@@ -194,7 +196,7 @@ function buildLaw(law, json) {
       });
       articles.push({
         type: "appdx",
-        no: title.replace(/^別表/, "別表"),
+        no: (title.match(/^別表第[〇一二三四五六七八九十]+(?:の[〇一二三四五六七八九十]+)*/) || [title])[0],
         label: title,
         title: rel ? title + rel : title,
         category: "別表",
@@ -239,6 +241,22 @@ function buildLaw(law, json) {
   };
 }
 
+// 文章の中の条文番号からリンクするための索引（本則と別表。附則は改正法ごとに番号が重なるので含めない）
+function refKey(a) {
+  var m = a.no.match(/^(別表)?第?([〇一二三四五六七八九十]+|\d+)((?:の[〇一二三四五六七八九十\d]+)*)$/);
+  if (!m) return null;
+  var br = m[3]
+    .split("の")
+    .slice(1)
+    .map(function (n) {
+      return "の" + LawRef.toNumber(n);
+    })
+    .join("");
+  return (m[1] ? "別表" : "") + LawRef.toNumber(m[2]) + br;
+}
+
+var index = {};
+
 var fetchedAt = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
 LAWS.forEach(function (law) {
@@ -265,6 +283,12 @@ LAWS.forEach(function (law) {
     "  if (typeof module !== \"undefined\" && module.exports) module.exports = LAW;\n" +
     "  else (root.TAX_LAWS = root.TAX_LAWS || {})[" + JSON.stringify(law.key) + "] = LAW;\n" +
     "})(typeof self !== \"undefined\" ? self : this);\n";
+  index[law.key] = {};
+  data.articles.forEach(function (a) {
+    if (a.type === "suppl") return;
+    var key = refKey(a);
+    if (key) index[law.key][key] = [a.no, a.label, a.title, a.type];
+  });
   var outFile = path.join(outDir, "law-" + law.key + ".js");
   fs.writeFileSync(outFile, out);
   var counts = {};
@@ -273,3 +297,18 @@ LAWS.forEach(function (law) {
   });
   console.log(outFile + "：" + JSON.stringify(counts) + "（" + Math.round(out.length / 1024) + " KB）");
 });
+
+var indexOut =
+  "/*\n" +
+  " * 消費税法・施行令・施行規則の条番号の索引（自動生成。scripts/build-laws.js）\n" +
+  " * 文章の中の条文番号（js/lawref.js）から法令タブの条文へリンクするために使う。\n" +
+  " * { 法令: { 条番号（「30の2」「別表1」）: [条番号, 表示名, 見出し, 種別] } }\n" +
+  " */\n" +
+  "(function (root) {\n" +
+  "  \"use strict\";\n" +
+  "  var INDEX = " + JSON.stringify(index) + ";\n" +
+  "  if (typeof module !== \"undefined\" && module.exports) module.exports = INDEX;\n" +
+  "  else root.TAX_LAW_INDEX = INDEX;\n" +
+  "})(typeof self !== \"undefined\" ? self : this);\n";
+fs.writeFileSync(path.join(outDir, "law-index.js"), indexOut);
+console.log(path.join(outDir, "law-index.js") + "（" + Math.round(indexOut.length / 1024) + " KB）");

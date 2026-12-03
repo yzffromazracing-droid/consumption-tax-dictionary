@@ -425,3 +425,7 @@ h5.article-h { font-size: 0.92rem; }
 .law-body .law-indent-2 { padding-left: 2.4em; }
 .law-body .law-indent-3 { padding-left: 3.6em; }
 .law-body .law-indent-4 { padding-left: 4.8em; }
+
+/* 文章の中の条文番号（法令タブの条文へのリンク） */
+.law-ref { color: var(--accent); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+.law-ref:hover { text-decoration-style: solid; }

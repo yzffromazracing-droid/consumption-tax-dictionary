@@ -99,6 +99,36 @@
     return (a.type === "taxanswer" ? "No." + a.no + " " : "") + a.title;
   }
 
+  /* ---------- 文章の中の条文番号 → 法令タブへのリンク ---------- */
+
+  var LAW_KEY_PANEL = { hou: "law", rei: "lawrei", kisoku: "lawkisoku" };
+  var LAW_NAMES = { hou: "消費税法", rei: "消費税法施行令", kisoku: "消費税法施行規則" };
+
+  function lawHash(law, no) {
+    return "#law-" + law + "-" + encodeURIComponent(no);
+  }
+
+  // 文章を、条文番号をリンクにした要素の配列にする（ctx は js/lawref.js の説明を参照）
+  function linkLaws(text, ctx) {
+    if (typeof LawRef === "undefined" || typeof TAX_LAW_INDEX === "undefined") return [document.createTextNode(text)];
+    return LawRef.split(text, ctx, TAX_LAW_INDEX).map(function (seg) {
+      if (!seg.law) return document.createTextNode(seg.text);
+      return el("a", {
+        class: "law-ref",
+        href: lawHash(seg.law, seg.no),
+        "data-law": seg.law,
+        "data-no": seg.no,
+        title: LAW_NAMES[seg.law] + " " + seg.label + "（" + seg.title + "）",
+        text: seg.text,
+      });
+    });
+  }
+
+  // 条文番号をリンクにした段落などの要素
+  function linkedEl(tag, attrs, text, ctx) {
+    return el(tag, attrs, ctx ? linkLaws(text, ctx) : [document.createTextNode(text)]);
+  }
+
   function externalLink(url, text, cls) {
     return el("a", { href: url, target: "_blank", rel: "noopener", class: cls || "", text: text });
   }
@@ -458,6 +488,8 @@
   }
 
   // 全文のブロック（scripts/build-nta.js の bodyBlocks）を表示用の要素にする。テキストは textContent で入れる
+  var NTA_LAW_CTX = { self: null, abbrev: false };
+
   function renderArticleBlocks(blocks) {
     var box = el("div", { class: "article-body" });
     var list = null;
@@ -466,22 +498,22 @@
       if (b[0] === "h") {
         box.appendChild(el(b[1] <= 2 ? "h4" : "h5", { class: "article-h", text: b[2] }));
       } else if (b[0] === "p") {
-        box.appendChild(el("p", { class: "article-p", text: b[1] }));
+        box.appendChild(linkedEl("p", { class: "article-p" }, b[1], NTA_LAW_CTX));
       } else if (b[0] === "li") {
         if (!list) {
           list = el("ul", { class: "article-ul" });
           box.appendChild(list);
         }
-        list.appendChild(el("li", { class: "article-p", text: b[1] }));
+        list.appendChild(linkedEl("li", { class: "article-p" }, b[1], NTA_LAW_CTX));
       } else if (b[0] === "t") {
         var table = el("table", { class: "article-table" });
         b[1].forEach(function (row) {
           var tr = el("tr");
           row.forEach(function (c) {
-            var attrs = { text: c.x };
+            var attrs = {};
             if (c.r > 1) attrs.rowspan = String(c.r);
             if (c.c > 1) attrs.colspan = String(c.c);
-            tr.appendChild(el(c.h ? "th" : "td", attrs));
+            tr.appendChild(linkedEl(c.h ? "th" : "td", attrs, c.x, NTA_LAW_CTX));
           });
           table.appendChild(tr);
         });
@@ -584,7 +616,7 @@
           el("span", { class: "item-name", text: a.title }),
         ]),
       ]);
-      var summaryText = el("p", { class: "article-summary", text: a.summary });
+      var summaryText = linkedEl("p", { class: "article-summary" }, a.summary, opts.lawCtx ? opts.lawCtx(a) : null);
       var full = opts.fullText || opts.body ? el("div", { class: "article-full" }) : null;
       var body = el(
         "div",
@@ -602,6 +634,7 @@
           if (!details.open || full.childNodes.length) return;
           summaryText.hidden = true;
           full.appendChild(opts.body(a));
+          if (opts.onOpen) opts.onOpen(a, details);
         });
       } else if (full) {
         // 開いたときに全文を読み込んで、要旨と差し替える
@@ -620,7 +653,9 @@
           });
         });
       }
-      return el("li", { class: "item article" + (a.status ? " is-abolished" : "") }, [details]);
+      var li = el("li", { class: "item article" + (a.status ? " is-abolished" : "") }, [details]);
+      li.setAttribute("data-no", a.no);
+      return li;
     }
 
     function renderList(resetLimit) {
@@ -655,17 +690,42 @@
       $(prefix + "-count").textContent = countText(results);
     }
 
-    $(prefix + "-fetched").textContent = data.FETCHED_AT;
-    if (opts.initialType) {
-      st.type = opts.initialType;
+    function setType(type) {
+      st.type = type;
       Array.prototype.forEach.call(chips.children, function (b) {
         var active = b.getAttribute("data-type") === st.type;
         b.classList.toggle("is-active", active);
         b.setAttribute("aria-pressed", String(active));
       });
     }
+
+    $(prefix + "-fetched").textContent = data.FETCHED_AT;
+    if (opts.initialType) setType(opts.initialType);
     fillCategories();
     renderList(true);
+
+    return {
+      // 番号で検索して、その項目を開いて画面に出す
+      show: function (query, no, type) {
+        setType(type || "");
+        st.category = "";
+        fillCategories();
+        $(prefix + "-q").value = query;
+        st.q = query;
+        renderList(true);
+        var target = null;
+        Array.prototype.forEach.call($(prefix + "-results").children, function (li) {
+          if (!target && li.getAttribute("data-no") === no) target = li;
+        });
+        if (!target) return;
+        var details = target.querySelector("details");
+        details.open = true;
+        // 上部に固定した見出し（タブ）に隠れないようにずらす
+        var header = document.querySelector(".site-header");
+        var offset = header ? header.offsetHeight + 8 : 0;
+        window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - offset);
+      },
+    };
   }
 
   /* ---------- 法令（消費税法・施行令・施行規則） ---------- */
@@ -676,19 +736,19 @@
   var lawState = {};
 
   // 条文のブロック（scripts/build-laws.js の body）を表示用の要素にする。テキストは textContent で入れる
-  function renderLawBody(blocks) {
+  function renderLawBody(blocks, ctx) {
     var box = el("div", { class: "article-body law-body" });
     blocks.forEach(function (b) {
       if (b[0] === "h") {
         box.appendChild(el("p", { class: "law-cap", text: b[1] }));
       } else if (b[0] === "p") {
-        box.appendChild(el("p", { class: "law-p law-indent-" + Math.min(b[2] || 0, 4), text: b[1] }));
+        box.appendChild(linkedEl("p", { class: "law-p law-indent-" + Math.min(b[2] || 0, 4) }, b[1], ctx));
       } else if (b[0] === "t") {
         var table = el("table", { class: "article-table" });
         b[1].forEach(function (row) {
           var tr = el("tr");
           row.forEach(function (cell) {
-            tr.appendChild(el("td", { text: cell }));
+            tr.appendChild(linkedEl("td", {}, cell, ctx));
           });
           table.appendChild(tr);
         });
@@ -713,10 +773,17 @@
       .join(" ");
   }
 
+  // 本則・別表の「第○条」はその法令自身の条。附則は改正法の条などと区別できないため、法令名を書いたものだけリンクにする
+  function lawCtx(law, a) {
+    return a.type === "suppl" ? { self: null, abbrev: false } : { self: law.key, abbrev: true };
+  }
+
+  var lawTabs = {};
+
   function setupLawPanel(panel, law) {
     $(panel + "-source").href = law.url;
     $(panel + "-asof").textContent = law.asOf;
-    setupDocTab(
+    lawTabs[panel] = setupDocTab(
       panel,
       {
         FETCHED_AT: law.fetchedAt,
@@ -746,15 +813,30 @@
           return a.label + "　" + a.category;
         },
         body: function (a) {
-          return renderLawBody(a.body);
+          return renderLawBody(a.body, lawCtx(law, a));
+        },
+        lawCtx: function (a) {
+          return lawCtx(law, a);
         },
       }
     );
   }
 
-  function openLaw(panel) {
+  var lawWaiting = {};
+
+  function openLaw(panel, callback) {
     var key = LAW_PANELS[panel];
-    if (!key || lawState[panel]) return;
+    if (!key) return;
+    if (callback) (lawWaiting[panel] = lawWaiting[panel] || []).push(callback);
+    function flush() {
+      var list = lawWaiting[panel] || [];
+      lawWaiting[panel] = [];
+      list.forEach(function (cb) {
+        cb();
+      });
+    }
+    if (lawState[panel] === "loaded") return flush();
+    if (lawState[panel] === "loading") return;
     lawState[panel] = "loading";
     var script = document.createElement("script");
     script.src = "js/law-" + key + ".js";
@@ -764,9 +846,11 @@
       lawState[panel] = "loaded";
       $(panel + "-results").textContent = "";
       setupLawPanel(panel, law);
+      flush();
     };
     script.onerror = function () {
       lawState[panel] = "";
+      lawWaiting[panel] = [];
       var list = $(panel + "-results");
       list.textContent = "";
       list.appendChild(el("li", { class: "empty" }, [el("p", { text: "条文を読み込めませんでした。時間をおいて開き直すか、e-Gov法令検索の原文をご覧ください。" })]));
@@ -952,8 +1036,68 @@
   // 辞書タブの下に置いたメニュー（パネル名 → 上段のタブ）
   var TAB_GROUP = { ratecut: "dict", flow: "dict", guide: "dict", kani: "dict", lawrei: "law", lawkisoku: "law" };
 
-  function showTab(name) {
+  var currentTab = "dict";
+
+  // 法令タブの指定の条を開く
+  function goToLaw(law, no) {
+    var panel = LAW_KEY_PANEL[law];
+    var entry = null;
+    Object.keys(TAX_LAW_INDEX[law] || {}).forEach(function (k) {
+      if (TAX_LAW_INDEX[law][k][0] === no) entry = TAX_LAW_INDEX[law][k];
+    });
+    if (!panel || !entry) return;
+    showTab(panel, true);
+    openLaw(panel, function () {
+      // 条番号での検索：「第30条の2」、別表は「別表第一」
+      var query = entry[3] === "appdx" ? no : "第" + no.replace(/の/, "条の") + (no.indexOf("の") < 0 ? "条" : "");
+      lawTabs[panel].show(query, no, entry[3]);
+    });
+  }
+
+  function parseLawHash(hash) {
+    var m = /^#law-(hou|rei|kisoku)-(.+)$/.exec(hash || "");
+    return m ? { law: m[1], no: decodeURIComponent(m[2]) } : null;
+  }
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.law-ref");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    var law = a.getAttribute("data-law");
+    var no = a.getAttribute("data-no");
+    try {
+      // 今の画面（タブと位置）を覚えてから移動する
+      var here = history.state && history.state.law ? history.state : { tab: currentTab };
+      history.replaceState({ tab: here.tab, law: here.law, no: here.no, scroll: window.scrollY }, "", location.href);
+      history.pushState({ law: law, no: no }, "", lawHash(law, no));
+    } catch (err) {
+      /* file:// などで履歴を使えないときは移動だけする */
+    }
+    goToLaw(law, no);
+  });
+
+  window.addEventListener("popstate", function (e) {
+    var s = e.state || parseLawHash(location.hash);
+    if (s && s.law) {
+      goToLaw(s.law, s.no);
+      // 条文を開いたあと、元の位置に戻す
+      if (s.scroll) setTimeout(function () { window.scrollTo(0, s.scroll); }, 0);
+      return;
+    }
+    showTab((s && s.tab) || "dict", true);
+    if (s && s.scroll) window.scrollTo(0, s.scroll);
+  });
+
+  function showTab(name, fromHistory) {
     var group = TAB_GROUP[name] || name;
+    currentTab = name;
+    if (!fromHistory) {
+      try {
+        history.replaceState({ tab: name }, "", location.pathname + location.search);
+      } catch (err) {
+        /* 履歴を使えないときは何もしない */
+      }
+    }
     document.querySelectorAll(".tab").forEach(function (t) {
       var active = t.getAttribute("data-tab") === group;
       t.classList.toggle("is-active", active);
@@ -1004,6 +1148,10 @@
   buildFilters();
   render();
   setupDocTab("tsu", TSUTATSU, {
+    // 基本通達では「法」「令」「規則」は消費税法・施行令・施行規則のこと
+    lawCtx: function () {
+      return { self: null, abbrev: true };
+    },
     noLabel: function (a) {
       return a.no + "　" + a.category + (a.section ? "　" + a.section : "");
     },
@@ -1032,6 +1180,9 @@
     },
     {
       hideTypes: true,
+      lawCtx: function () {
+        return NTA_LAW_CTX;
+      },
       noLabel: function (a) {
         return "問" + a.no + "　" + a.category;
       },
@@ -1045,6 +1196,9 @@
   );
   setupDocTab("nta", NTA, {
     fullText: loadNtaBodies,
+    lawCtx: function () {
+      return NTA_LAW_CTX;
+    },
     noLabel: function (a) {
       return (a.type === "taxanswer" ? "No." : "事例 ") + a.no + "　" + a.category;
     },
@@ -1055,4 +1209,6 @@
   renderFlow();
   renderGuide();
   setupKaniTab();
+  var startLaw = parseLawHash(location.hash);
+  if (startLaw) goToLaw(startLaw.law, startLaw.no);
 })();
