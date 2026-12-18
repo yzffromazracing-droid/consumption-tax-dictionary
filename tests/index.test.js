@@ -11,7 +11,7 @@ const navTabs = (cls) =>
 test("すべてのタブに対応するパネルがある", () => {
   const top = navTabs("tab");
   const sub = navTabs("subtab");
-  assert.deepEqual(top, ["dict", "law", "tsu", "nta", "cfa", "inv"]);
+  assert.deepEqual(top, ["dict", "kaisei", "law", "tsu", "nta", "cfa", "inv"]);
   assert.deepEqual(sub, ["dict", "ratecut", "flow", "guide", "kani", "law", "lawrei", "lawkisoku"]);
   for (const t of top.concat(sub)) assert.ok(html.includes(`id="tab-${t}"`), `パネル tab-${t} がない`);
   const panels = [...html.matchAll(/id="tab-([^"]+)"[^>]*role="tabpanel"/g)].map((m) => m[1]);
@@ -22,6 +22,14 @@ test("税率引下げは辞書の下のメニューにあり、目次のリン�
   const sub = navTabs("subtab");
   assert.equal(sub.indexOf("ratecut"), sub.indexOf("dict") + 1);
   const panel = html.slice(html.indexOf('id="tab-ratecut"'), html.indexOf("<!-- 判定フロー -->"));
+  for (const m of panel.matchAll(/href="#([^"]+)"/g)) assert.ok(panel.includes(`id="${m[1]}"`), `#${m[1]} がない`);
+});
+
+test("税制改正タブは法令の左にあり、目次のリンク先がある", () => {
+  const top = navTabs("tab");
+  assert.equal(top.indexOf("kaisei"), top.indexOf("law") - 1);
+  const panel = html.slice(html.indexOf('id="tab-kaisei"'), html.indexOf("<!-- 法令：消費税法 -->"));
+  assert.ok(panel.includes("令和9年度税制改正大綱"));
   for (const m of panel.matchAll(/href="#([^"]+)"/g)) assert.ok(panel.includes(`id="${m[1]}"`), `#${m[1]} がない`);
 });
 
