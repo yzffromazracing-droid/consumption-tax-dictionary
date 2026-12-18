@@ -1031,6 +1031,27 @@
     });
   }
 
+  /* ---------- 税制改正タブ ---------- */
+
+  // 手で書いた要約の中の「消費税法第37条」などを、法令タブへのリンクにする
+  (function linkStaticPanel(root) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return n.parentNode.closest("a") || !/[条別]/.test(n.nodeValue) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var parts = linkLaws(n.nodeValue, NTA_LAW_CTX);
+      if (parts.length < 2) return;
+      var frag = document.createDocumentFragment();
+      parts.forEach(function (p) { frag.appendChild(p); });
+      n.parentNode.replaceChild(frag, n);
+    });
+  })($("tab-kaisei"));
+
   /* ---------- タブ ---------- */
 
   // 辞書タブの下に置いたメニュー（パネル名 → 上段のタブ）
