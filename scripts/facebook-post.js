@@ -8,6 +8,7 @@
  *   FB_PAGE_ID           : 投稿先のFacebookページID
  *   FB_PAGE_ACCESS_TOKEN : ページアクセストークン（pages_manage_posts 権限）
  *   SITE_URL             : 投稿に添えるサイトのURL（任意）
+ *   HOMEPAGE_URL         : 投稿の最後に添える運営者のホームページのURL（任意。既定は HOMEPAGE_URL 定数）
  *   FB_GRAPH_VERSION     : Graph APIのバージョン（任意。既定 v23.0）
  *
  * 項目は日付（日本時間）から決まるので、160日で全項目を一巡する。
@@ -18,6 +19,9 @@
 
 var fs = require("fs");
 var path = require("path");
+
+// 投稿の最後に添える運営者のホームページ（空にすると載せない）
+var HOMEPAGE_URL = "https://yzffromazracing-droid.github.io/azuma-tax-account-cyberoffice/";
 var data = require("../js/data.js");
 var nta = require("../js/nta.js");
 var tsutatsu = require("../js/tsutatsu.js");
@@ -81,7 +85,8 @@ function ntaLinks(item) {
   return lines;
 }
 
-function buildMessage(item, siteUrl) {
+function buildMessage(item, siteUrl, homepageUrl) {
+  if (homepageUrl === undefined) homepageUrl = HOMEPAGE_URL;
   var cat = data.CATEGORIES[item.cat];
   var lines = [];
   lines.push("【今日の消費税区分】" + item.name);
@@ -124,6 +129,11 @@ function buildMessage(item, siteUrl) {
       ? "税率引下げの詳細（対象品目・経過措置・特例）は「消費税区分辞書」の「税率引下げ」で確認できます。"
       : "ほかの取引の区分は「消費税区分辞書」で検索できます。");
     lines.push(siteUrl);
+  }
+  if (homepageUrl) {
+    lines.push("");
+    lines.push("■ ホームページ");
+    lines.push(homepageUrl);
   }
   lines.push("");
   var tags = ["#消費税", hashtag(cat.short), "#経理", "#インボイス"];
@@ -256,7 +266,8 @@ async function main() {
 
   var siteUrl = process.env.SITE_URL || "";
   var item = pickItem(date);
-  var message = buildMessage(item, siteUrl);
+  var homepageUrl = process.env.HOMEPAGE_URL !== undefined ? process.env.HOMEPAGE_URL : HOMEPAGE_URL;
+  var message = buildMessage(item, siteUrl, homepageUrl);
 
   var pageId = process.env.FB_PAGE_ID;
   var token = process.env.FB_PAGE_ACCESS_TOKEN;
@@ -291,4 +302,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { dayIndex: dayIndex, pickItem: pickItem, buildMessage: buildMessage, rateCutNote: rateCutNote, ntaLinks: ntaLinks, post: post, checkToken: checkToken, alreadyPostedToday: alreadyPostedToday };
+module.exports = { dayIndex: dayIndex, pickItem: pickItem, buildMessage: buildMessage, HOMEPAGE_URL: HOMEPAGE_URL, rateCutNote: rateCutNote, ntaLinks: ntaLinks, post: post, checkToken: checkToken, alreadyPostedToday: alreadyPostedToday };

@@ -33,8 +33,21 @@ test("全項目の投稿本文に名前・区分・説明が入り、Facebookの
 test("SITE_URL がなければ公開ページのアドレスを入れない（国税庁のリンクだけ）", () => {
   for (const item of ITEMS) {
     const msg = buildMessage(item, "");
-    assert.doesNotMatch(msg, /github\.io|消費税区分辞書」で/, item.name);
+    assert.doesNotMatch(msg, /consumption-tax-dictionary|消費税区分辞書」で/, item.name);
   }
+});
+
+test("投稿の最後（ハッシュタグの前）に運営者のホームページのURLを載せる", () => {
+  const { HOMEPAGE_URL } = require("../scripts/facebook-post.js");
+  assert.equal(HOMEPAGE_URL, "https://yzffromazracing-droid.github.io/azuma-tax-account-cyberoffice/");
+  for (const item of ITEMS) {
+    const lines = buildMessage(item, "").split("\n");
+    const i = lines.indexOf(HOMEPAGE_URL);
+    assert.ok(i > 0, item.name);
+    assert.equal(lines[i - 1], "■ ホームページ", item.name);
+    assert.match(lines[lines.length - 1], /^#消費税/, item.name);
+  }
+  assert.ok(!buildMessage(ITEMS[0], "", "").includes("■ ホームページ"));
 });
 
 test("画像があれば /photos に写真と説明文を送る", async (t) => {
@@ -103,7 +116,8 @@ test("国税庁の関連ページ（タックスアンサー等・基本通達�
     const msg = buildMessage(item, "");
     const links = ntaLinks(item);
     for (const l of links) assert.ok(msg.includes(l), item.name);
-    for (const url of msg.match(/https?:\/\/\S+/g) || []) assert.match(url, /^https:\/\/www\.nta\.go\.jp\//, `${item.name}: ${url}`);
+    const { HOMEPAGE_URL } = require("../scripts/facebook-post.js");
+    for (const url of (msg.match(/https?:\/\/\S+/g) || []).filter((u) => u !== HOMEPAGE_URL)) assert.match(url, /^https:\/\/www\.nta\.go\.jp\//, `${item.name}: ${url}`);
     if ((item.refs || []).length || (item.tsutatsu || []).length) assert.match(msg, /■ 国税庁の関連ページ/, item.name);
     assert.ok(msg.length < 3000, `${item.name}: 長すぎる`);
   }
