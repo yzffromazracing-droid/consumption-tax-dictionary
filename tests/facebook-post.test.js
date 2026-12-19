@@ -44,10 +44,10 @@ test("投稿の最後（ハッシュタグの前）に運営者のホームペ�
     const lines = buildMessage(item, "").split("\n");
     const i = lines.indexOf(HOMEPAGE_URL);
     assert.ok(i > 0, item.name);
-    assert.equal(lines[i - 1], "■ ホームページ", item.name);
+    assert.equal(lines[i - 1], "■ HPアドレス", item.name);
     assert.match(lines[lines.length - 1], /^#消費税/, item.name);
   }
-  assert.ok(!buildMessage(ITEMS[0], "", "").includes("■ ホームページ"));
+  assert.ok(!buildMessage(ITEMS[0], "", "").includes("■ HPアドレス"));
 });
 
 test("画像があれば /photos に写真と説明文を送る", async (t) => {

@@ -132,7 +132,7 @@ function buildMessage(item, siteUrl, homepageUrl) {
   }
   if (homepageUrl) {
     lines.push("");
-    lines.push("■ ホームページ");
+    lines.push("■ HPアドレス");
     lines.push(homepageUrl);
   }
   lines.push("");
