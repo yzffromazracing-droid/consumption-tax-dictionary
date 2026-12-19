@@ -9,6 +9,8 @@
  *   FB_PAGE_ACCESS_TOKEN : ページアクセストークン（pages_manage_posts 権限）
  *   SITE_URL             : 投稿に添えるサイトのURL（任意）
  *   HOMEPAGE_URL         : 投稿の最後に添える運営者のホームページのURL（任意。既定は HOMEPAGE_URL 定数）
+ *   POST_RECORD          : 投稿できたときに、日付・見出し・本文・投稿IDを書き出す JSON ファイル（任意。
+ *                          ホームページの「税の豆知識」欄に載せるため。試しや投稿済みで飛ばした日は書き出さない）
  *   FB_GRAPH_VERSION     : Graph APIのバージョン（任意。既定 v23.0）
  *
  * 項目は日付（日本時間）から決まるので、160日で全項目を一巡する。
@@ -293,6 +295,24 @@ async function main() {
   }
   var result = await post(pageId, token, message, siteUrl, process.env.FB_GRAPH_VERSION, imageFile);
   console.log("posted: " + (result.post_id || result.id) + " (" + item.name + (imageFile ? "・写真付き" : "") + ")");
+  writeRecord(process.env.POST_RECORD, {
+    date: new Date(dayIndex(date) * 86400000).toISOString().slice(0, 10),
+    tax: "consumption",
+    title: item.name,
+    message: message,
+    post_id: result.post_id || result.id || "",
+    posted_at: new Date().toISOString()
+  });
+}
+
+// 投稿した内容をファイルに書き出す（ホームページの「税の豆知識」欄用）。失敗しても投稿は済んでいるので止めない
+function writeRecord(file, record) {
+  if (!file) return;
+  try {
+    fs.writeFileSync(file, JSON.stringify(record, null, 2) + "\n");
+  } catch (e) {
+    console.error("投稿の記録を書き出せませんでした：" + e.message);
+  }
 }
 
 if (require.main === module) {
