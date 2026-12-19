@@ -90,6 +90,8 @@ GitHub の定期実行は遅れたり動かなかったりするため、8:47 �
 
 手元での確認：`node scripts/facebook-post.js --dry-run --date=2026-10-12`、`node scripts/facebook-image.js card.svg --date=2026-10-12`（SVGならブラウザで開ける）
 
+投稿できた日は、投稿した本文（日付・見出し・本文・投稿ID）を `posts/日付.json` として main に保存します（投稿の仕組みの最後の手順。スクリプトは環境変数 `POST_RECORD` のファイルに書き出す）。運営者のホームページ（azuma-tax-account-cyberoffice）の「税の豆知識」欄が、これを読んで載せます。保存に失敗しても投稿は済んでいるので、実行は失敗にしません。
+
 ## GitLab での公開と自動投稿
 
 GitLab でも、`.gitlab-ci.yml` でサイトの公開と Facebook への毎日の自動投稿ができる（GitHub と GitLab の両方で自動投稿を動かすと二重に投稿されるので、どちらか一方だけにする）。
