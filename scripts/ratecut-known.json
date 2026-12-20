@@ -1,7 +1,14 @@
 {
-  "checked": "2026-12-15",
+  "checked": "2026-12-20",
   "url": "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm",
   "news": [
+    {
+      "date": "令和8年12月18日",
+      "items": [
+        "消費税率引下げに関する通達を掲載しました。",
+        "Q＆Aを更新しました。"
+      ]
+    },
     {
       "date": "令和8年11月27日",
       "items": [
@@ -41,13 +48,16 @@
     }
   ],
   "pdfs": [
-    "https://www.cas.go.jp/jp/seisaku/shouhizei_zeigakukoujo/pdf/sankou4.pdf",
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_annai.pdf",
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf",
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_pamphlet.pdf",
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf",
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026010-002-01.pdf",
-    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-101.pdf"
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-101.pdf",
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-01.pdf",
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-02.pdf",
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-03.pdf",
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-04.pdf"
   ],
   "pdfInfo": {
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_annai.pdf": {
@@ -55,24 +65,40 @@
       "size": 338424
     },
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_leaflet.pdf": {
-      "lastModified": "Sat, 12 Dec 2026 04:56:08 GMT",
-      "size": 2365482
+      "lastModified": "Fri, 18 Dec 2026 08:30:10 GMT",
+      "size": 1891529
     },
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_pamphlet.pdf": {
-      "lastModified": "Sat, 12 Dec 2026 04:56:08 GMT",
-      "size": 2749754
+      "lastModified": "Fri, 18 Dec 2026 08:30:10 GMT",
+      "size": 2249068
     },
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf": {
-      "lastModified": "Sat, 12 Dec 2026 04:56:08 GMT",
-      "size": 2113467
+      "lastModified": "Fri, 18 Dec 2026 08:30:09 GMT",
+      "size": 2247202
     },
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026010-002-01.pdf": {
       "lastModified": "Sat, 12 Dec 2026 04:56:08 GMT",
       "size": 4075460
     },
     "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-101.pdf": {
-      "lastModified": "Sat, 12 Dec 2026 04:56:08 GMT",
-      "size": 1700663
+      "lastModified": "Fri, 18 Dec 2026 08:30:09 GMT",
+      "size": 1626613
+    },
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-01.pdf": {
+      "lastModified": "Fri, 18 Dec 2026 08:30:09 GMT",
+      "size": 218468
+    },
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-02.pdf": {
+      "lastModified": "Fri, 18 Dec 2026 08:30:09 GMT",
+      "size": 17799575
+    },
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-03.pdf": {
+      "lastModified": "Fri, 18 Dec 2026 08:30:09 GMT",
+      "size": 2271490
+    },
+    "https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-04.pdf": {
+      "lastModified": "Fri, 18 Dec 2026 08:30:09 GMT",
+      "size": 865557
     }
   }
 }
