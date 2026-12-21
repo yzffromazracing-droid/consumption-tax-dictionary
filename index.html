@@ -61,7 +61,7 @@
       </div>
 
       <nav class="rc-toc" aria-label="このタブの目次">
-        <a href="#rc-overview">概要</a><a href="#rc-rates">税率</a><a href="#rc-items">対象品目</a><a href="#rc-timing">適用の時期</a><a href="#rc-transition">8%のままの取引</a><a href="#rc-invoice">インボイス</a><a href="#rc-special">特例</a><a href="#rc-schedule">日程</a><a href="#rc-qa">Q&amp;A一覧</a><a href="#rc-links">資料・問合せ</a>
+        <a href="#rc-overview">概要</a><a href="#rc-rates">税率</a><a href="#rc-items">対象品目</a><a href="#rc-timing">適用の時期</a><a href="#rc-transition">8%のままの取引</a><a href="#rc-invoice">インボイス</a><a href="#rc-special">特例</a><a href="#rc-mof">政令・省令</a><a href="#rc-schedule">日程</a><a href="#rc-qa">Q&amp;A一覧</a><a href="#rc-links">資料・問合せ</a>
       </nav>
 
       <div class="guide-block" id="rc-overview">
@@ -192,6 +192,46 @@
           <li>誤認防止措置の例：棚の近くに「この棚の商品は税率8%に基づく税込価格で表示しています。レジでは税率1%で精算いたします。」と掲示する。</li>
           <li>困難な事情がないのに、随時貼り替えている値札に引き続き8%の価格を表示しているような場合は、特例に当たりません（通達10）。</li>
           <li>税抜価格のみ・「＋税」のみの表示など、税込価格を表示しない方法は引き続き認められません。</li>
+        </ul>
+      </div>
+
+      <div class="guide-block" id="rc-mof">
+        <h2>政令・省令の要点（財務省）</h2>
+        <p class="rc-p">財務省「<a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/shouhizei_seirei_syourei/index.html" target="_blank" rel="noopener">令和９年度及び令和10年度の飲食料品に係る消費税率の臨時的な引下げに関する政省令</a>」の要綱・条文を整理したものです。どちらも、1%の飲食料品（法律の「特例対象課税資産の譲渡」）があるときに、消費税法施行令・施行規則などの規定を<strong>読み替えて</strong>使うためのもので、新しい手続を設けるものではありません。原則として令和9年4月1日から施行されます。</p>
+        <ul class="plain-list">
+          <li><strong>政令：</strong>令和９年度及び令和10年度の飲食料品に係る消費税率の臨時的な引下げに関する政令（令和8年政令第391号。<a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/seirei/youkou/391_shouhi.pdf" target="_blank" rel="noopener">要綱</a>・<a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/seirei/joubun/391_shouhi.pdf" target="_blank" rel="noopener">条文</a>・<a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/seirei/shinkyu/391_shouhi.pdf" target="_blank" rel="noopener">新旧対照表</a>）</li>
+          <li><strong>省令：</strong>令和９年度及び令和10年度の飲食料品に係る消費税率の臨時的な引下げに関する省令（令和8年総務省・財務省令第5号。<a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/syourei/youshi/5_shouhi.pdf" target="_blank" rel="noopener">要旨</a>・<a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/syourei/joubun/5_shouhi.pdf" target="_blank" rel="noopener">条文</a>・<a href="https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2027/syourei/shinkyu/5_shouhi.pdf" target="_blank" rel="noopener">新旧対照表</a>）</li>
+        </ul>
+        <h3 class="rc-h">1. 1%の取引の税額計算に使う割合（政令第1条）</h3>
+        <p class="rc-p">施行令の「軽減税率（8%）の場合は108分の8」などの部分に、「1%の飲食料品の場合は101分の1」などが加わります。</p>
+        <div class="rc-table-wrap">
+          <table class="rc-table kz-table">
+            <tr><th>場面（施行令の規定）</th><th>8%の飲食料品</th><th>1%の飲食料品</th></tr>
+            <tr><td>インボイスに書く消費税額等（第70条の10）</td><td>税抜×8/100 または 税込×8/108</td><td><strong>税抜×1/100 または 税込×1/101</strong></td></tr>
+            <tr><td>仕入税額の積上げ計算・帳簿積上げ（第46条第1項第6号・第2項）、帳簿に書く消費税額等（第49条第4項第6号）</td><td>支払対価×8/108</td><td><strong>支払対価×1/101</strong></td></tr>
+            <tr><td>仕入税額の割戻し計算（第46条第3項）</td><td>支払対価×6.24/108</td><td><strong>支払対価×0.78/101</strong></td></tr>
+            <tr><td>高額特定資産（1,000万円以上）の判定（第25条の5）</td><td>支払対価×100/108</td><td><strong>支払対価×100/101</strong></td></tr>
+            <tr><td>国・地方公共団体等の特定収入の調整（第75条第4項・第8項）</td><td>6.24/108</td><td><strong>0.78/101</strong></td></tr>
+          </table>
+        </div>
+        <ul class="plain-list">
+          <li><strong>一括譲渡（第45条第3項）：</strong>種類の違う資産をまとめて売り、対価を合理的に分けていないときに時価の割合であん分する資産の区分に、「1%の飲食料品」が加わります。その部分の課税標準は、対価×100/101です。</li>
+          <li><strong>返品・値引き・貸倒れ（第52条第2項・第58条第2項・第60条第1項・第2項）：</strong>仕入れ・売上げの対価の返還等、貸倒れ、貸倒れ後の回収の金額に、8%分・10%分と1%分が混ざっていて区分できないときは、もとの取引の金額の割合であん分して1%分を求めます。</li>
+          <li><strong>所得税・法人税の計算（所得税法施行令第182条の2第6項・法人税法施行令第139条の4第6項など）：</strong>課税仕入れ等の税額に対する地方消費税の割合として使う「100分の1.76」（8%）が、1%の飲食料品では「100分の0.22」になります。</li>
+        </ul>
+        <h3 class="rc-h">2. 簡易課税の特例（政令第2条・省令第2条）</h3>
+        <ul class="plain-list">
+          <li>簡易課税の計算方法の特例（1%の売上税額と同額を仕入税額とする）を使う場合、みなし仕入率の計算と<strong>75%ルールの判定から1%の飲食料品の売上げを除きます</strong>（施行令第57条の読替え。国税庁の通達6と同じ内容）。</li>
+          <li>簡易課税の事業者は、1%の飲食料品の売上げとその売上げの対価の返還等について、帳簿に<strong>事業の種類（第1種〜第6種）を書く必要がなくなります</strong>（施行規則第17条第5項・第27条第1項第1号ハの読替え）。</li>
+        </ul>
+        <h3 class="rc-h">3. 中間申告の特例と地方消費税（政令第3条・省令第3条）</h3>
+        <ul class="plain-list">
+          <li>中間申告の特例（直前の課税期間の飲食料品に1%（終了時は8%）を当てはめて計算する方法）を使う場合は、<strong>地方消費税の中間申告額も、その特例で計算した消費税の中間申告税額をもとに計算</strong>します（地方税法施行令第35条の8・地方税法施行規則第7条の2の4の読替え）。</li>
+        </ul>
+        <h3 class="rc-h">4. そのほかの読替え（省令第1条）</h3>
+        <ul class="plain-list">
+          <li>小売業など不特定多数に販売する事業者の現金売上げの帳簿（施行規則第27条第3項）は、10%・8%の売上げと並べて、<strong>1%の飲食料品の売上げを区分</strong>して記載します。</li>
+          <li>小規模事業者等の資産の譲渡等の時期の特例（施行規則第12条第3項）の計算も、1%の飲食料品を区分して行います。</li>
         </ul>
       </div>
 
