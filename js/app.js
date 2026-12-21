@@ -1097,7 +1097,24 @@
     goToLaw(law, no);
   });
 
+  // ページ内の目次リンク（#rc-rates など）の行き先を含むタブを開いて、その位置に移る
+  function goToAnchor(hash) {
+    var target = null;
+    try {
+      target = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    } catch (err) {
+      target = null;
+    }
+    var panel = target && target.closest(".panel");
+    if (!panel) return false;
+    showTab(panel.id.replace(/^tab-/, ""), true);
+    target.scrollIntoView();
+    return true;
+  }
+
   window.addEventListener("popstate", function (e) {
+    // 目次リンクを押したとき（状態のない履歴）はタブを切り替えない
+    if (!e.state && !parseLawHash(location.hash) && goToAnchor(location.hash)) return;
     var s = e.state || parseLawHash(location.hash);
     if (s && s.law) {
       goToLaw(s.law, s.no);
@@ -1232,4 +1249,5 @@
   setupKaniTab();
   var startLaw = parseLawHash(location.hash);
   if (startLaw) goToLaw(startLaw.law, startLaw.no);
+  else goToAnchor(location.hash);
 })();
