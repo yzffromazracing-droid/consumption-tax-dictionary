@@ -12,7 +12,7 @@ test("すべてのタブに対応するパネルがある", () => {
   const top = navTabs("tab");
   const sub = navTabs("subtab");
   assert.deepEqual(top, ["dict", "kaisei", "law", "tsu", "nta", "cfa", "inv"]);
-  assert.deepEqual(sub, ["dict", "ratecut", "flow", "guide", "kani", "law", "lawrei", "lawkisoku"]);
+  assert.deepEqual(sub, ["dict", "ratecut", "flow", "guide", "kani", "law", "lawrei", "lawkisoku", "lawsochi", "lawsochirei", "lawsochikisoku"]);
   for (const t of top.concat(sub)) assert.ok(html.includes(`id="tab-${t}"`), `パネル tab-${t} がない`);
   const panels = [...html.matchAll(/id="tab-([^"]+)"[^>]*role="tabpanel"/g)].map((m) => m[1]);
   for (const p of panels) assert.ok(top.includes(p) || sub.includes(p), `パネル tab-${p} を開くタブがない`);

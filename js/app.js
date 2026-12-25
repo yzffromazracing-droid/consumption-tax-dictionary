@@ -114,8 +114,17 @@
 
   /* ---------- 文章の中の条文番号 → 法令タブへのリンク ---------- */
 
-  var LAW_KEY_PANEL = { hou: "law", rei: "lawrei", kisoku: "lawkisoku" };
-  var LAW_NAMES = { hou: "消費税法", rei: "消費税法施行令", kisoku: "消費税法施行規則" };
+  var LAW_KEY_PANEL = { hou: "law", rei: "lawrei", kisoku: "lawkisoku", sochi: "lawsochi", sochirei: "lawsochirei", sochikisoku: "lawsochikisoku" };
+  var LAW_NAMES = {
+    hou: "消費税法",
+    rei: "消費税法施行令",
+    kisoku: "消費税法施行規則",
+    sochi: "租税特別措置法",
+    sochirei: "租税特別措置法施行令",
+    sochikisoku: "租税特別措置法施行規則",
+  };
+  // 租税特別措置法の本文では「法」「令」「規則」は租税特別措置法・同施行令・同施行規則
+  var SOCHI_ABBREV = [["規則", "sochikisoku"], ["令", "sochirei"], ["法", "sochi"]];
 
   function lawHash(law, no) {
     return "#law-" + law + "-" + encodeURIComponent(no);
@@ -833,7 +842,7 @@
   /* ---------- 法令（消費税法・施行令・施行規則） ---------- */
 
   // パネル名 → 法令のデータ（js/law-*.js は法令タブを開いたときに読み込む。合わせて約2MBあるため）
-  var LAW_PANELS = { law: "hou", lawrei: "rei", lawkisoku: "kisoku" };
+  var LAW_PANELS = { law: "hou", lawrei: "rei", lawkisoku: "kisoku", lawsochi: "sochi", lawsochirei: "sochirei", lawsochikisoku: "sochikisoku" };
   var LAW_TYPES = { main: { label: "本則" }, appdx: { label: "別表" }, suppl: { label: "附則" } };
   var lawState = {};
 
@@ -877,7 +886,9 @@
 
   // 本則・別表の「第○条」はその法令自身の条。附則は改正法の条などと区別できないため、法令名を書いたものだけリンクにする
   function lawCtx(law, a) {
-    return a.type === "suppl" ? { self: null, abbrev: false } : { self: law.key, abbrev: true };
+    if (a.type === "suppl") return { self: null, abbrev: false };
+    if (/^sochi/.test(law.key)) return { self: law.key, abbrev: true, abbrevNames: SOCHI_ABBREV };
+    return { self: law.key, abbrev: true };
   }
 
   var lawTabs = {};
@@ -1160,7 +1171,7 @@
   /* ---------- タブ ---------- */
 
   // 辞書タブの下に置いたメニュー（パネル名 → 上段のタブ）
-  var TAB_GROUP = { ratecut: "dict", flow: "dict", guide: "dict", kani: "dict", lawrei: "law", lawkisoku: "law" };
+  var TAB_GROUP = { ratecut: "dict", flow: "dict", guide: "dict", kani: "dict", lawrei: "law", lawkisoku: "law", lawsochi: "law", lawsochirei: "law", lawsochikisoku: "law" };
 
   var currentTab = "dict";
 
@@ -1181,7 +1192,7 @@
   }
 
   function parseLawHash(hash) {
-    var m = /^#law-(hou|rei|kisoku)-(.+)$/.exec(hash || "");
+    var m = /^#law-(hou|rei|kisoku|sochi|sochirei|sochikisoku)-(.+)$/.exec(hash || "");
     return m ? { law: m[1], no: decodeURIComponent(m[2]) } : null;
   }
 
