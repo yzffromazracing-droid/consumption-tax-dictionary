@@ -36,6 +36,9 @@
       <button class="subtab" role="tab" data-tab="law" aria-selected="false">消費税法</button>
       <button class="subtab" role="tab" data-tab="lawrei" aria-selected="false">施行令</button>
       <button class="subtab" role="tab" data-tab="lawkisoku" aria-selected="false">施行規則</button>
+      <button class="subtab" role="tab" data-tab="lawsochi" aria-selected="false">措置法</button>
+      <button class="subtab" role="tab" data-tab="lawsochirei" aria-selected="false">措置法施行令</button>
+      <button class="subtab" role="tab" data-tab="lawsochikisoku" aria-selected="false">措置法施行規則</button>
     </nav>
   </header>
 
@@ -521,6 +524,57 @@
       <p id="lawkisoku-count" class="count"></p>
       <ul id="lawkisoku-results" class="results"><li class="empty"><p>条文を読み込んでいます…</p></li></ul>
       <p class="source">出典：<a id="lawkisoku-source" href="https://laws.e-gov.go.jp/" target="_blank" rel="noopener">e-Gov法令検索「消費税法施行規則」</a>（<span id="lawkisoku-asof"></span>施行時点の現行法令）　取得日：<span id="lawkisoku-fetched"></span><br>条ごとに章・見出しで整理し、項・号を字下げして表示しています。附則は制定時の附則と改正法の附則（改正法ごとに分類）を収録しています。正確な内容は必ずリンク先の原文でご確認ください。</p>
+    </section>
+
+    <!-- 法令：租税特別措置法（消費税に関する部分） -->
+    <section id="tab-lawsochi" class="panel" role="tabpanel" hidden>
+      <h2 class="section-title">租税特別措置法（消費税関係）</h2>
+      <div class="search-box">
+        <input id="lawsochi-q" type="search" placeholder="例：86の4、確定申告期限、カジノ、外航船" autocomplete="off" aria-label="租税特別措置法を検索">
+      </div>
+      <div class="filters">
+        <div id="lawsochi-type-filters" class="chips" aria-label="本則で絞り込み"></div>
+        <select id="lawsochi-category-filter" class="select" aria-label="章・節で絞り込み">
+          <option value="">すべての分類</option>
+        </select>
+      </div>
+      <p id="lawsochi-count" class="count"></p>
+      <ul id="lawsochi-results" class="results"><li class="empty"><p>条文を読み込んでいます…</p></li></ul>
+      <p class="source">出典：<a id="lawsochi-source" href="https://laws.e-gov.go.jp/" target="_blank" rel="noopener">e-Gov法令検索「租税特別措置法」</a>（<span id="lawsochi-asof"></span>施行時点の現行法令）　取得日：<span id="lawsochi-fetched"></span><br>消費税に関する部分として、第六章第一節「消費税法の特例」（第85条〜第86条の7）を収録しています（附則は収録していません）。項・号を字下げして表示しています。正確な内容は必ずリンク先の原文でご確認ください。</p>
+    </section>
+
+    <!-- 法令：租税特別措置法施行令（消費税に関する部分） -->
+    <section id="tab-lawsochirei" class="panel" role="tabpanel" hidden>
+      <h2 class="section-title">租税特別措置法施行令（消費税関係）</h2>
+      <div class="search-box">
+        <input id="lawsochirei-q" type="search" placeholder="例：46の2、中間申告、外国公館" autocomplete="off" aria-label="租税特別措置法施行令を検索">
+      </div>
+      <div class="filters">
+        <div id="lawsochirei-type-filters" class="chips" aria-label="本則で絞り込み"></div>
+        <select id="lawsochirei-category-filter" class="select" aria-label="章・節で絞り込み">
+          <option value="">すべての分類</option>
+        </select>
+      </div>
+      <p id="lawsochirei-count" class="count"></p>
+      <ul id="lawsochirei-results" class="results"><li class="empty"><p>条文を読み込んでいます…</p></li></ul>
+      <p class="source">出典：<a id="lawsochirei-source" href="https://laws.e-gov.go.jp/" target="_blank" rel="noopener">e-Gov法令検索「租税特別措置法施行令」</a>（<span id="lawsochirei-asof"></span>施行時点の現行法令）　取得日：<span id="lawsochirei-fetched"></span><br>消費税に関する部分として、第五章「消費税法等の特例」のうち、消費税法の特例（租税特別措置法第85条〜第86条の7）に関する条（第45条〜第46条の5）を収録しています（附則は収録していません）。項・号を字下げして表示しています。正確な内容は必ずリンク先の原文でご確認ください。</p>
+    </section>
+
+    <!-- 法令：租税特別措置法施行規則（消費税に関する部分） -->
+    <section id="tab-lawsochikisoku" class="panel" role="tabpanel" hidden>
+      <h2 class="section-title">租税特別措置法施行規則（消費税関係）</h2>
+      <div class="search-box">
+        <input id="lawsochikisoku-q" type="search" placeholder="例：37の3、保存期間、外航船" autocomplete="off" aria-label="租税特別措置法施行規則を検索">
+      </div>
+      <div class="filters">
+        <div id="lawsochikisoku-type-filters" class="chips" aria-label="本則で絞り込み"></div>
+        <select id="lawsochikisoku-category-filter" class="select" aria-label="章・節で絞り込み">
+          <option value="">すべての分類</option>
+        </select>
+      </div>
+      <p id="lawsochikisoku-count" class="count"></p>
+      <ul id="lawsochikisoku-results" class="results"><li class="empty"><p>条文を読み込んでいます…</p></li></ul>
+      <p class="source">出典：<a id="lawsochikisoku-source" href="https://laws.e-gov.go.jp/" target="_blank" rel="noopener">e-Gov法令検索「租税特別措置法施行規則」</a>（<span id="lawsochikisoku-asof"></span>施行時点の現行法令）　取得日：<span id="lawsochikisoku-fetched"></span><br>消費税に関する部分として、第六章「消費税法等の特例」のうち、消費税法の特例（租税特別措置法第85条〜第86条の7・同施行令第45条〜第46条の5）に関する条を収録しています（附則は収録していません）。項・号を字下げして表示しています。正確な内容は必ずリンク先の原文でご確認ください。</p>
     </section>
 
     <!-- 通達 -->

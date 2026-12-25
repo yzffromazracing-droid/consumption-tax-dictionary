@@ -6,6 +6,7 @@
  *
  * ctx.self   : 「第○条」とだけ書いた条番号が指す法令（hou / rei / kisoku。法令の本文以外は null）
  * ctx.abbrev : 「法第」「令第」「規則第」を消費税法・施行令・施行規則の略称として扱う（通達・条文の本文）
+ * ctx.abbrevNames : 略称が指す法令を変えるとき（租税特別措置法の本文：[["規則","sochikisoku"],["令","sochirei"],["法","sochi"]]）
  * index      : js/law-index.js の TAX_LAW_INDEX（{ hou: { "30": [条番号, 表示名, 見出し, 種別] … } … }）
  *
  * ほかの法律（「所得税法第2条」「関税法（昭和二十九年法律第六十一号）第二十九条」）や
@@ -18,10 +19,10 @@
   var UNIT = { "十": 10, "百": 100, "千": 1000 };
   var NUM = "[0-9０-９]+|[〇一二三四五六七八九十百千]+";
   var RE = new RegExp(
-    "(別表)?第(" + NUM + ")(条)?((?:の(?:" + NUM + "))*)" + "|(消法|消令|消規)\\s?([0-9０-９]+)((?:の[0-9０-９]+)*)",
+    "(別表)?第(" + NUM + ")(条)?((?:の(?:" + NUM + "))*)" + "|(消法|消令|消規|措法|措令|措規)\\s?([0-9０-９]+)((?:の[0-9０-９]+)*)",
     "g"
   );
-  var SHORT = { "消法": "hou", "消令": "rei", "消規": "kisoku" };
+  var SHORT = { "消法": "hou", "消令": "rei", "消規": "kisoku", "措法": "sochi", "措令": "sochirei", "措規": "sochikisoku" };
   // 続けて書いた条番号の間に入る語（「第三十条第一項及び第三十二条」「第2条から第5条まで」）
   var GAP = /^[第〇一二三四五六七八九十百千0-9０-９の条項号、,，及び並びに又は若しくはからまでと・]*$/;
   var KANJI_CHAR = /[一-龥々]/;
@@ -64,11 +65,15 @@
   function lawBefore(before, ctx) {
     var b = before.replace(/（[^（）]*号）$/, ""); // 「関税法（昭和二十九年法律第六十一号）」の法令番号
     var names = [
+      ["租税特別措置法施行規則", "sochikisoku"],
+      ["租税特別措置法施行令", "sochirei"],
+      ["租税特別措置法", "sochi"],
       ["消費税法施行規則", "kisoku"],
       ["消費税法施行令", "rei"],
       ["消費税法", "hou"],
     ];
-    if (ctx.abbrev) names.push(["規則", "kisoku"], ["令", "rei"], ["法", "hou"]);
+    // 「法」「令」「規則」が指す法令（租税特別措置法の本文では租税特別措置法・同施行令・同施行規則）
+    if (ctx.abbrev) names = names.concat(ctx.abbrevNames || [["規則", "kisoku"], ["令", "rei"], ["法", "hou"]]);
     for (var i = 0; i < names.length; i++) {
       var r = endsWithName(b, names[i][0]);
       if (r) return r === "ok" ? names[i][1] : "x";

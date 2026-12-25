@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /*
- * fetch-laws.js で保存した e-Gov法令API のJSONから js/law-hou.js・js/law-rei.js・js/law-kisoku.js を生成する。
+ * fetch-laws.js で保存した e-Gov法令API のJSONから js/law-*.js（scripts/laws.json の法令ごと）を生成する。
  *
  *   node scripts/build-laws.js <保存先ディレクトリ> [出力ディレクトリ=js]
  *
  * 条ごとに、見出し・章・本文（項・号を字下げした段落と表）に整理する。
  * 本則・別表・附則（制定時の附則と、改正法の附則）を収録する。
+ * 租税特別措置法・同施行令・同施行規則は消費税に関する部分だけを収録する（scripts/laws.json の
+ * section：その節の条、chapter：その章の条、refs：その章のうち本文が消費税の特例の条を引く条。附則は収録しない）。
  * あわせて、条文番号のリンク用の索引 js/law-index.js を作る。
  */
 "use strict";
@@ -167,8 +169,34 @@ function buildLaw(law, json) {
     });
   }
 
+  // 租税特別措置法などは消費税に関する部分だけを載せる（laws.json の section / chapter / refs）
+  var partial = !!(law.section || law.chapter);
+  var refRe = law.refs ? new RegExp(law.refs) : null;
+  if (partial) {
+    var main = find(lawBody, "MainProvision");
+    kids(main).forEach(function (c) {
+      if (!c || c.tag !== "Chapter") return;
+      var chapter = clean(text(find(c, "ChapterTitle")));
+      if (law.chapter && chapter.indexOf(law.chapter) < 0) return;
+      (function walk(node, cat, inSection) {
+        kids(node).forEach(function (n) {
+          if (!n || !n.tag) return;
+          if (n.tag === "Article") {
+            if (law.section && !inSection) return; // 節を指定したときは、その節の条だけ
+            // 見出し・条番号を除いた本文に、消費税の特例の条（laws.json の refs）を引く文言があるものだけ
+            var bodyOnly = { children: kids(n).filter(function (k) { return k && k.tag !== "ArticleTitle" && k.tag !== "ArticleCaption"; }) };
+            if (!refRe || refRe.test(clean(text(bodyOnly)))) addArticle(n, "main", cat);
+          } else if (n.tag === "Section") {
+            var sec = clean(text(find(n, "SectionTitle")));
+            if (!law.section || sec.indexOf(law.section) >= 0) walk(n, chapter + "　" + sec, true);
+          } else if (/^(Subsection|Division)$/.test(n.tag)) walk(n, cat, inSection);
+        });
+      })(c, chapter, false);
+    });
+  }
+
   kids(lawBody).forEach(function (part) {
-    if (!part || !part.tag) return;
+    if (!part || !part.tag || partial) return;
     if (part.tag === "MainProvision") {
       lastCaption = "";
       kids(part).forEach(function (c) {
@@ -237,6 +265,7 @@ function buildLaw(law, json) {
     asOf: info.amendment_enforcement_date || "",
     revisionId: info.law_revision_id || "",
     url: "https://laws.e-gov.go.jp/law/" + law.lawId,
+    part: law.part || "",
     articles: articles,
   };
 }
@@ -300,7 +329,7 @@ LAWS.forEach(function (law) {
 
 var indexOut =
   "/*\n" +
-  " * 消費税法・施行令・施行規則の条番号の索引（自動生成。scripts/build-laws.js）\n" +
+  " * 消費税法・施行令・施行規則と租税特別措置法・同施行令・同施行規則（消費税関係）の条番号の索引（自動生成。scripts/build-laws.js）\n" +
   " * 文章の中の条文番号（js/lawref.js）から法令タブの条文へリンクするために使う。\n" +
   " * { 法令: { 条番号（「30の2」「別表1」）: [条番号, 表示名, 見出し, 種別] } }\n" +
   " */\n" +

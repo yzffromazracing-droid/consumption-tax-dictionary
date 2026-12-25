@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * e-Gov法令検索（法令API Version 2）から消費税法・消費税法施行令・消費税法施行規則の現行条文（JSON）を取得して保存する。
+ * e-Gov法令検索（法令API Version 2）からscripts/laws.json の法令（消費税法・同施行令・同施行規則、租税特別措置法・同施行令・同施行規則）の現行条文（JSON）を取得して保存する。
  *
  *   node scripts/fetch-laws.js <保存先ディレクトリ>
  *

@@ -64,3 +64,11 @@ test("通達・国税庁の記事の書き方", () => {
 test("ない条番号はリンクにしない", () => {
   assert.deepEqual(links("消費税法第999条", { self: null, abbrev: false }), []);
 });
+
+test("租税特別措置法：本文の「法」「令」は租税特別措置法・同施行令、ほかの文章でも法令名と「措法」でリンク", () => {
+  const ctx = { self: "sochirei", abbrev: true, abbrevNames: [["規則", "sochikisoku"], ["令", "sochirei"], ["法", "sochi"]] };
+  assert.deepEqual(links("法第八十六条の四第一項の規定、消費税法第四十二条", ctx), ["第八十六条の四→sochi:86の4", "第四十二条→hou:42"]);
+  assert.deepEqual(links("租税特別措置法第86条の4、措法86の5", { self: null, abbrev: false }), ["第86条の4→sochi:86の4", "措法86の5→sochi:86の5"]);
+  // 消費税法の本文の「法」は消費税法のまま
+  assert.deepEqual(links("法第八十六条", { self: "rei", abbrev: true }), []);
+});
