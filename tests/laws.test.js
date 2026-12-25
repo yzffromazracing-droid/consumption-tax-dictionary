@@ -41,3 +41,20 @@ test("条番号「第30条」「30条の2」で探せる", () => {
   assert.equal(TaxSearch.searchArticles(arts, "第12条の4")[0].no, "12の4");
   assert.equal(TaxSearch.searchArticles(arts, "仕入れに係る消費税額の控除")[0].no, "30");
 });
+
+test("法令の検索：実務の言い方（仕入税額控除・簡易課税・インボイス）でも条文が見つかる", () => {
+  const TaxSearch = require("../js/search.js");
+  const vm = require("node:vm");
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "js", "law-hou.js"), "utf8"), ctx);
+  const text = (blocks) => blocks.map((b) => (b[0] === "t" ? b[1].flat().join("") : b[1])).join("");
+  const arts = ctx.TAX_LAWS.hou.articles.map((a) => ({ ...a, fullNorm: TaxSearch.normalize(text(a.body)) }));
+  const first = (q) => TaxSearch.searchArticles(arts, q, { type: "main" })[0];
+  assert.equal(first("仕入税額控除").no, "30");
+  assert.equal(first("簡易課税").no, "37");
+  assert.equal(first("インボイス").no, "57の2");
+  assert.ok(TaxSearch.searchArticles(arts, "免税事業者", { type: "main" }).some((a) => a.no === "9"));
+});

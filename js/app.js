@@ -13,6 +13,19 @@
   var TSUTATSU = typeof TSUTATSU_DATA !== "undefined" ? TSUTATSU_DATA : { FETCHED_AT: "", TYPES: {}, ARTICLES: [] };
   var KANI = typeof KANI_DATA !== "undefined" ? KANI_DATA : { FETCHED_AT: "", SOURCES: [], TYPES: {}, ENTRIES: [] };
   var INVOICE = typeof INVOICE_DATA !== "undefined" ? INVOICE_DATA : { FETCHED_AT: "", OVERVIEW: [], QA: [] };
+  var invArticles = INVOICE.QA.map(function (q) {
+    return {
+      type: "qa",
+      no: q.no,
+      title: q.title,
+      category: q.category,
+      question: q.question,
+      summary: q.summary,
+      revised: q.revised,
+      url: q.url,
+    };
+  });
+  var docTabs = {}; // 通達・国税庁の記事・インボイスQ&Aのタブ（横断検索から開く）
   var ARTICLE_BY_URL = {};
   NTA.ARTICLES.forEach(function (a) {
     ARTICLE_BY_URL[a.url] = a;
@@ -261,7 +274,96 @@
     }
     // 1件だけヒットしたら開いておく
     if (results.length === 1) list.querySelector("details").open = true;
-    $("count").textContent = countText(results);
+    $("count").textContent = countText(results) + (state.q.trim() ? "（法令・通達・国税庁の記事・インボイスQ&Aの検索結果は一覧の下にあります）" : "");
+    renderCross();
+  }
+
+  /* ---------- 横断検索：法令・通達・国税庁の記事・インボイスQ&A ---------- */
+
+  // 横断検索の語で、ほかのタブも探して件数と上位の項目を出す（押すとそのタブで開く）
+  var CROSS_TOP = 3;
+  var crossTimer = null;
+  function crossSources() {
+    var list = [];
+    Object.keys(LAW_PANELS).forEach(function (panel) {
+      list.push({ panel: panel, label: LAW_NAMES[LAW_PANELS[panel]], articles: lawArticles[panel], tab: lawTabs[panel], law: true });
+    });
+    list.push({ panel: "tsu", label: "消費税法基本通達", articles: TSUTATSU.ARTICLES, tab: docTabs.tsu });
+    list.push({ panel: "nta", label: "国税庁の記事（タックスアンサー・質疑応答事例）", articles: NTA.ARTICLES, tab: docTabs.nta });
+    list.push({ panel: "inv", label: "インボイスQ&A", articles: invArticles, tab: docTabs.inv });
+    return list;
+  }
+
+  function crossLabel(src, a) {
+    if (src.law) return a.label + "（" + a.title + "）";
+    if (src.panel === "tsu") return a.no + " " + a.title;
+    if (src.panel === "inv") return "問" + a.no + " " + a.title;
+    return (a.type === "taxanswer" ? "No." : "事例 ") + a.no + " " + a.title;
+  }
+
+  function openCross(src, query, a) {
+    showTab(src.panel);
+    var go = function () {
+      var tab = src.law ? lawTabs[src.panel] : src.tab;
+      if (tab) tab.show(query, a ? a.no : "", "");
+    };
+    if (src.law) openLaw(src.panel, go);
+    else go();
+  }
+
+  function renderCross() {
+    var box = $("cross-results");
+    if (!box) return;
+    var q = state.q.trim();
+    box.textContent = "";
+    box.hidden = !q;
+    if (!q) return;
+    // 法令の条文は大きいので、横断検索で使うときに読み込む（読み込めたら出し直す）
+    var waiting = Object.keys(LAW_PANELS).filter(function (panel) {
+      return !lawArticles[panel];
+    });
+    if (waiting.length) {
+      clearTimeout(crossTimer);
+      crossTimer = setTimeout(function () {
+        waiting.forEach(function (panel) {
+          openLaw(panel, function () {
+            if (state.q.trim()) renderCross();
+          });
+        });
+      }, 300);
+    }
+    box.appendChild(el("h2", { class: "cross-title", text: "法令・通達・国税庁の記事・インボイスQ&Aの検索結果" }));
+    var any = false;
+    crossSources().forEach(function (src) {
+      var head = el("div", { class: "cross-head" });
+      var block = el("div", { class: "cross-block" }, [head]);
+      box.appendChild(block);
+      if (!src.articles) {
+        head.appendChild(el("span", { class: "cross-name", text: src.label }));
+        head.appendChild(el("span", { class: "cross-count", text: "読み込み中…" }));
+        return;
+      }
+      var hits = TaxSearch.searchArticles(src.articles, q, {});
+      head.appendChild(el("span", { class: "cross-name", text: src.label }));
+      head.appendChild(el("span", { class: "cross-count", text: hits.length + " 件" + (hits.approx ? "（言い方を変えて探した結果）" : "") }));
+      if (!hits.length) return;
+      any = true;
+      var more = el("button", { class: "btn btn-ghost cross-more", type: "button", text: "このタブですべて見る" });
+      more.addEventListener("click", function () {
+        openCross(src, q, null);
+      });
+      head.appendChild(more);
+      var ul = el("ul", { class: "cross-list" });
+      hits.slice(0, CROSS_TOP).forEach(function (a) {
+        var b = el("button", { class: "cross-link", type: "button", text: crossLabel(src, a) });
+        b.addEventListener("click", function () {
+          openCross(src, q, a);
+        });
+        ul.appendChild(el("li", {}, [b]));
+      });
+      block.appendChild(ul);
+    });
+    if (!any && !waiting.length) box.appendChild(el("p", { class: "cross-none", text: "ほかのタブにも該当するものはありませんでした。" }));
   }
 
   /* ---------- 判定フロー ---------- */
@@ -779,10 +881,25 @@
   }
 
   var lawTabs = {};
+  var lawArticles = {}; // 横断検索で使う条文（法令タブを開いたときに用意）
 
   function setupLawPanel(panel, law) {
     $(panel + "-source").href = law.url;
     $(panel + "-asof").textContent = law.asOf;
+    var articles = law.articles.map(function (a) {
+      return {
+        type: a.type,
+        no: a.no,
+        label: a.label,
+        title: a.title,
+        category: a.category,
+        summary: a.summary,
+        body: a.body,
+        url: law.url,
+        fullNorm: TaxSearch.normalize(lawBodyText(a.body)), // 本文も検索できるようにする
+      };
+    });
+    lawArticles[panel] = articles;
     lawTabs[panel] = setupDocTab(
       panel,
       {
@@ -792,19 +909,7 @@
           if (law.articles.some(function (a) { return a.type === code; })) types[code] = LAW_TYPES[code];
           return types;
         }, {}),
-        ARTICLES: law.articles.map(function (a) {
-          return {
-            type: a.type,
-            no: a.no,
-            label: a.label,
-            title: a.title,
-            category: a.category,
-            summary: a.summary,
-            body: a.body,
-            url: law.url,
-            fullNorm: TaxSearch.normalize(lawBodyText(a.body)), // 本文も検索できるようにする
-          };
-        }),
+        ARTICLES: articles,
       },
       {
         initialType: "main",
@@ -1185,7 +1290,7 @@
 
   buildFilters();
   render();
-  setupDocTab("tsu", TSUTATSU, {
+  docTabs.tsu = setupDocTab("tsu", TSUTATSU, {
     // 基本通達では「法」「令」「規則」は消費税法・施行令・施行規則のこと
     lawCtx: function () {
       return { self: null, abbrev: true };
@@ -1198,23 +1303,12 @@
     },
   });
   renderInvoiceOverview();
-  setupDocTab(
+  docTabs.inv = setupDocTab(
     "inv",
     {
       FETCHED_AT: INVOICE.FETCHED_AT,
       TYPES: { qa: { label: "インボイスQ&A" } },
-      ARTICLES: INVOICE.QA.map(function (q) {
-        return {
-          type: "qa",
-          no: q.no,
-          title: q.title,
-          category: q.category,
-          question: q.question,
-          summary: q.summary,
-          revised: q.revised,
-          url: q.url,
-        };
-      }),
+      ARTICLES: invArticles,
     },
     {
       hideTypes: true,
@@ -1232,7 +1326,7 @@
       },
     }
   );
-  setupDocTab("nta", NTA, {
+  docTabs.nta = setupDocTab("nta", NTA, {
     fullText: loadNtaBodies,
     lawCtx: function () {
       return NTA_LAW_CTX;
