@@ -209,13 +209,58 @@
   }
 
   /*
+   * 実務での言い方と、法令・通達の条文での言い方の対応。
+   * 条文は「仕入税額控除」を「仕入れに係る消費税額の控除」と書くなど言い方が違うので、
+   * 実務の言い方で探したときは条文の言い方でも探す（一致したら少し低い点数で数える）。
+   */
+  var ALIASES = {
+    仕入税額控除: ["仕入れに係る消費税額の控除"],
+    仕入控除: ["仕入れに係る消費税額の控除"],
+    簡易課税: ["中小事業者の仕入れに係る消費税額の控除の特例", "第三十七条第一項"],
+    簡易課税制度: ["中小事業者の仕入れに係る消費税額の控除の特例", "第三十七条第一項"],
+    みなし仕入率: ["政令で定める率", "百分の九十", "百分の八十"],
+    インボイス: ["適格請求書"],
+    インボイス制度: ["適格請求書"],
+    簡易インボイス: ["適格簡易請求書"],
+    返還インボイス: ["適格返還請求書"],
+    インボイス発行事業者: ["適格請求書発行事業者"],
+    免税事業者: ["納税義務の免除"],
+    事業者免税点: ["納税義務の免除"],
+    免税点: ["納税義務の免除"],
+    軽減税率: ["軽減対象課税資産"],
+    輸出免税: ["輸出免税等"],
+    個別対応方式: ["課税資産の譲渡等にのみ要するもの"],
+    一括比例配分方式: ["課税売上割合を乗じて計算"],
+    リバースチャージ: ["特定課税仕入れ"],
+  };
+  var ALIAS_RATE = 0.9;
+  var aliasIndex = null;
+  function aliasesOf(term) {
+    if (!aliasIndex) {
+      aliasIndex = {};
+      Object.keys(ALIASES).forEach(function (k) {
+        aliasIndex[normalize(k)] = ALIASES[k].map(normalize);
+      });
+    }
+    return aliasIndex[term] || [];
+  }
+  function scoreWithAliases(article, term) {
+    var best = scoreArticle(article, term);
+    aliasesOf(term).forEach(function (alias) {
+      var s = Math.floor(scoreArticle(article, alias) * ALIAS_RATE);
+      if (s > best) best = s;
+    });
+    return best;
+  }
+
+  /*
    * 国税庁の記事・通達・Q&Aを検索する（番号・タイトル・分類・問い・要旨）。
    * options.type     : 種別（taxanswer / qa）で絞り込み
    * options.category : 分類で絞り込み
    */
   function searchArticles(articles, query, options) {
     options = options || {};
-    return runSearch(articles, query, scoreArticle, function (article) {
+    return runSearch(articles, query, scoreWithAliases, function (article) {
       if (options.type && article.type !== options.type) return false;
       if (options.category && article.category !== options.category) return false;
       return true;
